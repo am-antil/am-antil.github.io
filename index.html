@@ -259,10 +259,10 @@ const mv=v=>{f._x=v.clientX-x;f._y=v.clientY-y;f.style.setProperty('--dx',f._x+'
 {const ink=$('ink'),tool=$('tool'),cols=['#ffe02e','#ff4a32','#2438f5','#15151f'];let col=cols[0];
 $('cols').innerHTML=cols.map((c,i)=>`<button class="x c" style="--k:${c}" data-c="${c}" aria-label="${['Yellow','Red','Blue','Black'][i]} pen" aria-pressed="${!i}"></button>`).join('');
 $('cols').onclick=e=>{const b=e.target.closest('button');if(!b)return;col=b.dataset.c;$$('button',$('cols')).forEach(x=>x.setAttribute('aria-pressed',x===b))};
-$('pen').onclick=()=>{const on=tool.classList.toggle('on');document.body.classList.toggle('pening',on);$('pen').textContent=on?'Done':'Draw on my site';$('pen').setAttribute('aria-pressed',on)};
+$('pen').onclick=()=>{const on=tool.classList.toggle('on');document.body.classList.toggle('pening',on);document.documentElement.style.touchAction=document.body.style.touchAction=on?'none':'';document.documentElement.style.overscrollBehavior=on?'none':'';$('pen').textContent=on?'Done':'Draw on my site';$('pen').setAttribute('aria-pressed',on)};
 $('wipe').onclick=()=>ink.replaceChildren();
 const start=e=>{if(e.button||e.target.closest('a,button'))return;if(e.currentTarget!==ink&&e.pointerType!=='mouse')return;e.preventDefault();const o=document.body.getBoundingClientRect(),P=v=>`${(v.clientX-o.left).toFixed(0)} ${(v.clientY-document.body.getBoundingClientRect().top).toFixed(0)}`,p=el('path',{stroke:col});let d='M'+P(e)+'l.1 0';p.setAttribute('d',d);ink.append(p);
 const mv=v=>{for(const c of v.getCoalescedEvents?.()||[v])d+='L'+P(c);p.setAttribute('d',d)},up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up)};addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)};
-ink.addEventListener('pointerdown',start);$('hero').addEventListener('pointerdown',start);$('hero').addEventListener('dragstart',e=>e.preventDefault())}
+ink.addEventListener('pointerdown',start);addEventListener('touchmove',e=>{if(document.body.classList.contains('pening')&&!e.target.closest('#tool'))e.preventDefault()},{passive:false});$('hero').addEventListener('pointerdown',start);$('hero').addEventListener('dragstart',e=>e.preventDefault())}
 }</script>
 </body></html>
